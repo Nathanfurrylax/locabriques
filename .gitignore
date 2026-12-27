@@ -1,0 +1,16 @@
+#Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+#Dossiers d'éditeurs
+.vscode/
+.idea/
+
+#Fichiers temporaires / logs
+*.log
+*.tmp
+node_modules/
+
+#Décommenter la ligne ci-dessous si vous ne souhaitez pas publier vos CSV personnels
+*.csv
