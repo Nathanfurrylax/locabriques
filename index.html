@@ -1,757 +1,595 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Suivi LEGO 10341 — NASA Artemis SLS</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Space Grotesk -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Space Grotesk', 'sans-serif'],
-          },
-          colors: {
-            space: {
-              950: '#070B14',
-              900: '#0D1424',
-              800: '#162036',
-              700: '#23314D',
-            },
-            nasa: {
-              blue: '#0B3D91',
-              red: '#FC3D21',
-              orange: '#F97316',
-              amber: '#FB923C',
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #1a2442;
+      --border: #26335c;
+      --text: #eef2ff;
+      --muted: #9aa8d1;
+      --accent: #3b82f6;
+      --accent-2: #f97316;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
     body {
-      background-color: #070B14;
-      background-image: 
-        radial-gradient(at 0% 0%, rgba(11, 61, 145, 0.25) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(249, 115, 22, 0.12) 0px, transparent 45%);
-      background-attachment: fixed;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #16224a, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
     }
-    .progress-bar-animated {
-      background-size: 200% 100%;
-      animation: shimmer 3s linear infinite;
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
     }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 18px;
     }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0D1424; }
-    ::-webkit-scrollbar-thumb { background: #23314D; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    .title h1 { margin: 0; font-size: 1.5rem; letter-spacing: .3px; }
+    .title p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button, .btn-file {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button:hover, .btn-file:hover { border-color: var(--accent); background: #223059; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-success { background: #15803d; border-color: #16a34a; color: #fff; }
+    .btn-danger { background: #7f1d1d; border-color: #dc2626; color: #fff; }
+    input[type="file"] { display: none; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat .label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; }
+    .stat .value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .progress-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .progress-bar {
+      height: 12px;
+      background: #0a0f1f;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      transition: width .25s ease;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .filters { grid-template-columns: 1fr 1fr; }
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: .92rem;
+    }
+
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: .92rem;
+    }
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      position: sticky;
+      top: 0;
+    }
+    tr:hover td { background: rgba(59, 130, 246, 0.06); }
+    tr.done td { opacity: .65; }
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.35);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: .78rem;
+      margin: 2px 4px 2px 0;
+      color: var(--muted);
+    }
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: .85rem;
+    }
+    .qty-input {
+      width: 58px;
+      text-align: center;
+      padding: 5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: .9rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+      display: none;
+      z-index: 999;
+    }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen antialiased selection:bg-nasa-orange/30 selection:text-white">
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <h1>🚀 LEGO 10341 — Suivi des pièces</h1>
+        <p>NASA Artemis Space Launch System • Import natif CSV LocaBriques</p>
+      </div>
+      <div class="actions">
+        <label class="btn-file btn-primary">
+          📂 Importer CSV LocaBriques
+          <input type="file" id="csvInput" accept=".csv,text/csv" />
+        </label>
+        <button id="exportBtn">💾 Exporter progression</button>
+        <button id="resetBtn" class="btn-danger">🗑 Réinitialiser</button>
+      </div>
+    </header>
 
-  <!-- En-tête Spatial / NASA -->
-  <header class="border-b border-space-700/80 bg-space-950/80 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <!-- Icône Fusée SVG -->
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-nasa-blue to-space-800 border border-nasa-blue/60 flex items-center justify-center shadow-lg shadow-nasa-blue/20 shrink-0">
-            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
-              <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
-              <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
-              <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">NASA Artemis SLS</h1>
-              <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-nasa-orange/20 text-nasa-amber border border-nasa-orange/30">Set #10341</span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-400">Inventaire &amp; suivi de préparation au lancement</p>
-          </div>
-        </div>
-
-        <!-- Actions globales -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnOpenApi" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-space-800 hover:bg-space-700 border border-space-700 text-slate-200 transition flex items-center gap-2">
-            <svg class="w-4 h-4 text-nasa-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            API LocaBriques
-          </button>
-          <button id="btnOpenCsv" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-nasa-blue hover:bg-blue-800 border border-blue-500/40 text-white transition flex items-center gap-2 shadow-md shadow-nasa-blue/20">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            Importer CSV
-          </button>
-          <button id="btnExportCsv" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-space-800 hover:bg-space-700 border border-space-700 text-slate-200 transition flex items-center gap-2" title="Exporter l'inventaire actuel en CSV">
-            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Exporter
-          </button>
-          <button id="btnResetDemo" class="p-2 rounded-lg bg-space-800 hover:bg-red-950/60 border border-space-700 hover:border-red-500/40 text-slate-400 hover:text-red-300 transition" title="Réinitialiser les données de démo">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          </button>
-        </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Références uniques</div>
+        <div class="value" id="statRefs">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Pièces totales</div>
+        <div class="value" id="statTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Pièces obtenues</div>
+        <div class="value" id="statHave" style="color: var(--success)">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Pièces manquantes</div>
+        <div class="value" id="statMissing" style="color: var(--accent-2)">0</div>
       </div>
     </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- Zone de notification / Toast -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- Tableau de bord : Cartes de statistiques -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="rounded-2xl bg-space-900/90 border border-space-700/80 p-4 sm:p-5 shadow-lg">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total pièces</p>
-        <p id="statTotal" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">0</p>
-        <p id="statRefs" class="text-xs text-slate-500 mt-1">0 références uniques</p>
+    <div class="progress-wrap">
+      <div style="display:flex; justify-content:space-between; font-size:.9rem;">
+        <span>Progression globale</span>
+        <strong id="progressPct">0%</strong>
       </div>
-      <div class="rounded-2xl bg-space-900/90 border border-emerald-500/20 p-4 sm:p-5 shadow-lg">
-        <p class="text-xs font-medium text-emerald-400 uppercase tracking-wider">Pièces obtenues</p>
-        <p id="statOwned" class="font-display text-2xl sm:text-3xl font-bold text-emerald-300 mt-1">0</p>
-        <p id="statCompleteRefs" class="text-xs text-slate-500 mt-1">0 références complètes</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
       </div>
-      <div class="rounded-2xl bg-space-900/90 border border-nasa-orange/25 p-4 sm:p-5 shadow-lg">
-        <p class="text-xs font-medium text-nasa-amber uppercase tracking-wider">Pièces manquantes</p>
-        <p id="statMissing" class="font-display text-2xl sm:text-3xl font-bold text-nasa-orange mt-1">0</p>
-        <p class="text-xs text-slate-500 mt-1">Avant décollage</p>
-      </div>
-      <div class="rounded-2xl bg-space-900/90 border border-nasa-blue/40 p-4 sm:p-5 shadow-lg col-span-2 lg:col-span-1 flex flex-col justify-between">
-        <div class="flex items-end justify-between">
-          <p class="text-xs font-medium text-blue-300 uppercase tracking-wider">Progression</p>
-          <p id="statPercent" class="font-display text-2xl sm:text-3xl font-bold text-white">0%</p>
-        </div>
-        <div class="w-full h-3 bg-space-800 rounded-full overflow-hidden mt-3 border border-space-700">
-          <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-nasa-blue via-sky-400 to-nasa-orange progress-bar-animated transition-all duration-500 ease-out" style="width: 0%"></div>
-        </div>
-      </div>
-    </section>
+    </div>
 
-    <!-- Barre de contrôle : Recherche, Filtres, Vue -->
-    <section class="rounded-2xl bg-space-900/80 border border-space-700/80 p-4 flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
-      <div class="flex flex-col sm:flex-row gap-3 flex-1">
-        <!-- Recherche -->
-        <div class="relative flex-1 max-w-md">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchInput" type="text" placeholder="Rechercher par nom ou n° de pièce (ex: 3001, cone)..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-space-800 border border-space-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-nasa-orange/60 focus:border-nasa-orange transition" />
-        </div>
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Rechercher par réf. pièce (part_num) ou couleur..." />
+      <select id="bagFilter">
+        <option value="all">Tous les sachets</option>
+      </select>
+      <select id="colorFilter">
+        <option value="all">Toutes les couleurs</option>
+      </select>
+      <select id="statusFilter">
+        <option value="all">Tous les statuts</option>
+        <option value="missing">Manquantes uniquement</option>
+        <option value="done">Complètes uniquement</option>
+      </select>
+      <button id="checkBagBtn" class="btn-success" title="Marquer comme complètes toutes les pièces affichées">✓ Tout cocher</button>
+    </div>
 
-        <!-- Filtre Statut -->
-        <select id="filterStatus" class="px-3.5 py-2 rounded-xl bg-space-800 border border-space-700 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-nasa-orange/60">
-          <option value="all">Statut : Toutes les pièces</option>
-          <option value="missing">Manquantes uniquement</option>
-          <option value="complete">Complètes uniquement</option>
-        </select>
-
-        <!-- Filtre Couleur -->
-        <select id="filterColor" class="px-3.5 py-2 rounded-xl bg-space-800 border border-space-700 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-nasa-orange/60">
-          <option value="all">Couleur : Toutes</option>
-        </select>
-      </div>
-
-      <!-- Bascule Vue Grille / Liste -->
-      <div class="flex items-center justify-between sm:justify-end gap-2">
-        <span id="resultsCount" class="text-xs text-slate-400 mr-1">0 affichées</span>
-        <div class="inline-flex rounded-xl bg-space-800 p-1 border border-space-700">
-          <button id="btnViewGrid" class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 bg-nasa-blue text-white transition" aria-label="Vue grille">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            Grille
-          </button>
-          <button id="btnViewList" class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 text-slate-400 hover:text-white transition" aria-label="Vue liste">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            Liste
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Conteneur principal des pièces -->
-    <section id="partsContainer"></section>
-
-  </main>
-
-  <!-- Modale Configuration API LocaBriques -->
-  <div id="modalApi" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div class="bg-space-900 border border-space-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
-      <div class="flex items-start justify-between mb-4">
-        <div>
-          <h2 class="font-display text-lg font-bold text-white">Connexion API LocaBriques</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Récupérez l'inventaire du set #10341 directement depuis votre endpoint.</p>
-        </div>
-        <button data-close="modalApi" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-space-800">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div class="space-y-4">
-        <div>
-          <label for="apiUrl" class="block text-xs font-medium text-slate-300 mb-1.5">URL de l'endpoint API</label>
-          <input id="apiUrl" type="url" value="https://api.locabriques.fr/v1/sets/10341/parts" class="w-full px-3.5 py-2.5 rounded-xl bg-space-800 border border-space-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-nasa-orange/60" />
-        </div>
-        <div>
-          <label for="apiKey" class="block text-xs font-medium text-slate-300 mb-1.5">Clé API (optionnelle)</label>
-          <input id="apiKey" type="password" placeholder="Bearer token ou clé API..." class="w-full px-3.5 py-2.5 rounded-xl bg-space-800 border border-space-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-nasa-orange/60" />
-        </div>
-
-        <div id="apiErrorBox" class="hidden rounded-xl bg-red-950/50 border border-red-500/40 p-3.5 text-xs text-red-200 leading-relaxed"></div>
-
-        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
-          <button data-close="modalApi" class="px-4 py-2 rounded-xl text-sm font-medium bg-space-800 hover:bg-space-700 text-slate-300 transition">Fermer</button>
-          <button id="btnFetchApi" class="px-4 py-2 rounded-xl text-sm font-medium bg-nasa-orange hover:bg-orange-600 text-white transition flex items-center justify-center gap-2">
-            <span>Charger depuis LocaBriques</span>
-          </button>
-        </div>
-      </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:42px;">OK</th>
+            <th>Réf. pièce</th>
+            <th>Couleur (color_id)</th>
+            <th>Sachets</th>
+            <th>Qté totale</th>
+            <th>Obtenues</th>
+          </tr>
+        </thead>
+        <tbody id="partsBody">
+          <tr>
+            <td colspan="6" class="empty">
+              Cliquez sur <strong>« Importer CSV LocaBriques »</strong> en haut à droite pour charger votre fichier <code>LocaBriques_inventory_10341-1 (1).csv</code>.
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
-  <!-- Modale Import CSV -->
-  <div id="modalCsv" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div class="bg-space-900 border border-space-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
-      <div class="flex items-start justify-between mb-4">
-        <div>
-          <h2 class="font-display text-lg font-bold text-white">Importer un fichier CSV</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Colonnes supportées : <code class="text-nasa-amber">part_num</code>, <code class="text-nasa-amber">name</code>, <code class="text-nasa-amber">color</code>, <code class="text-nasa-amber">qty_needed</code> / <code class="text-nasa-amber">quantity</code>, <code class="text-nasa-amber">qty_owned</code>, <code class="text-nasa-amber">img_url</code>.</p>
-        </div>
-        <button data-close="modalCsv" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-space-800">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <!-- Zone Drag & Drop -->
-      <div id="dropZone" class="border-2 border-dashed border-space-700 hover:border-nasa-orange/70 rounded-2xl p-8 text-center transition cursor-pointer bg-space-800/40">
-        <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
-        <div class="w-12 h-12 rounded-xl bg-nasa-blue/20 text-blue-300 flex items-center justify-center mx-auto mb-3">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-        </div>
-        <p class="text-sm font-medium text-white">Glissez-déposez votre fichier CSV ici</p>
-        <p class="text-xs text-slate-400 mt-1">ou cliquez pour parcourir (séparateur <code class="text-slate-300">,</code> ou <code class="text-slate-300">;</code> détecté automatiquement)</p>
-      </div>
-
-      <div class="flex justify-end gap-2 mt-5">
-        <button data-close="modalCsv" class="px-4 py-2 rounded-xl text-sm font-medium bg-space-800 hover:bg-space-700 text-slate-300 transition">Annuler</button>
-      </div>
-    </div>
-  </div>
+  <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'lego_10341_artemis_inventory_v1';
+    const STORAGE_KEY = 'lego_10341_locabriques_v2';
 
-    // Mapping des noms de couleurs vers des codes hexadécimaux pour les pastilles visuelles
     const COLOR_MAP = {
-      'blanc': '#F8FAFC', 'white': '#F8FAFC',
-      'orange': '#F97316', 'dark orange': '#C2410C', 'orange foncé': '#C2410C',
-      'gris foncé': '#475569', 'dark bluish gray': '#475569', 'dark gray': '#475569',
-      'gris clair': '#CBD5E1', 'light bluish gray': '#CBD5E1', 'light gray': '#CBD5E1',
-      'noir': '#0F172A', 'black': '#0F172A',
-      'bleu': '#0B3D91', 'blue': '#0B3D91', 'dark blue': '#1E3A8A',
-      'rouge': '#EF4444', 'red': '#EF4444',
-      'transparent': '#38BDF8', 'trans-clear': '#E0F2FE', 'trans-orange': '#FB923C',
-      'gris métal': '#64748B', 'pearl dark gray': '#4B5563', 'silver': '#94A3B8',
-      'jaune': '#FACC15', 'yellow': '#FACC15'
+      0: { name: 'Black', hex: '#111827' },
+      1: { name: 'Blue', hex: '#1d4ed8' },
+      2: { name: 'Green', hex: '#15803d' },
+      4: { name: 'Red', hex: '#dc2626' },
+      14: { name: 'Yellow', hex: '#facc15' },
+      15: { name: 'White', hex: '#f8fafc' },
+      19: { name: 'Tan', hex: '#d6c3a5' },
+      25: { name: 'Orange', hex: '#f97316' },
+      28: { name: 'Dark Tan', hex: '#9c8462' },
+      70: { name: 'Reddish Brown', hex: '#6b3e26' },
+      71: { name: 'Light Bluish Gray', hex: '#9ca3af' },
+      72: { name: 'Dark Bluish Gray', hex: '#4b5563' },
+      85: { name: 'Dark Purple', hex: '#581c87' },
+      179: { name: 'Flat Silver', hex: '#cbd5e1' },
+      191: { name: 'Bright Light Orange', hex: '#fb923c' },
+      272: { name: 'Dark Blue', hex: '#1e3a8a' },
+      320: { name: 'Dark Red', hex: '#7f1d1d' },
+      9999: { name: 'No Color / Special', hex: '#64748b' }
     };
 
-    // Données de démonstration réalistes pour le set LEGO 10341 (NASA Artemis SLS)
-    const DEMO_PARTS = [
-      { part_num: '3001', name: 'Brique 2x4 (Étage principal SLS)', color: 'Orange', qty_needed: 24, qty_owned: 24, img_url: '' },
-      { part_num: '3004', name: 'Brique 1x2 (Carénage boosters)', color: 'Blanc', qty_needed: 48, qty_owned: 36, img_url: '' },
-      { part_num: '3942c', name: 'Cône 2x2x2 (Ogive Booster SRB)', color: 'Blanc', qty_needed: 2, qty_owned: 2, img_url: '' },
-      { part_num: '30374', name: 'Barre 4L (Antennes & conduites)', color: 'Gris clair', qty_needed: 16, qty_owned: 10, img_url: '' },
-      { part_num: '3020', name: 'Plaque 2x4 (Structure tour de lancement)', color: 'Gris foncé', qty_needed: 64, qty_owned: 42, img_url: '' },
-      { part_num: '3005', name: 'Brique 1x1 (Détails fuselage)', color: 'Blanc', qty_needed: 32, qty_owned: 32, img_url: '' },
-      { part_num: '3062b', name: 'Brique ronde 1x1 (Tuyères secondaires)', color: 'Noir', qty_needed: 12, qty_owned: 6, img_url: '' },
-      { part_num: '43722', name: 'Aile 3x2 gauche (Empennage Orion)', color: 'Gris clair', qty_needed: 4, qty_owned: 4, img_url: '' },
-      { part_num: '3022', name: 'Plaque 2x2 (Plateforme ombilicale)', color: 'Gris foncé', qty_needed: 40, qty_owned: 28, img_url: '' },
-      { part_num: '87580', name: 'Plaque 2x2 avec tenon central (Fixation)', color: 'Orange foncé', qty_needed: 18, qty_owned: 12, img_url: '' },
-      { part_num: '6141', name: 'Plaque ronde 1x1 (Feux de signalisation tour)', color: 'Trans-Orange', qty_needed: 8, qty_owned: 3, img_url: '' },
-      { part_num: '3034', name: 'Plaque 2x8 (Passerelles de la tour)', color: 'Gris foncé', qty_needed: 22, qty_owned: 22, img_url: '' },
-      { part_num: '3068b', name: 'Tuile 2x2 (Revêtement thermique)', color: 'Noir', qty_needed: 16, qty_owned: 8, img_url: '' },
-      { part_num: '3023', name: 'Plaque 1x2 (Bandeau drapeau NASA)', color: 'Bleu', qty_needed: 6, qty_owned: 6, img_url: '' },
-      { part_num: '6231', name: 'Panneau 1x1x1 angle (Garde-corps)', color: 'Gris métal', qty_needed: 20, qty_owned: 14, img_url: '' },
-      { part_num: '4589b', name: 'Cône 1x1 (Propulseurs RS-25)', color: 'Trans-Clear', qty_needed: 4, qty_owned: 1, img_url: '' },
-      { part_num: '3003', name: 'Brique 2x2 (Réservoir oxygène liquide)', color: 'Orange', qty_needed: 30, qty_owned: 19, img_url: '' },
-      { part_num: '3069b', name: 'Tuile 1x2 (Plaque signalétique)', color: 'Rouge', qty_needed: 4, qty_owned: 4, img_url: '' }
-    ];
+    let parts = [];
+    let bagNames = [];
 
-    // État global
-    let state = {
-      parts: [],
-      view: 'grid', // 'grid' | 'list'
-      search: '',
-      statusFilter: 'all',
-      colorFilter: 'all',
-    };
-
-    // Utilitaires
-    function getColorHex(colorName) {
-      if (!colorName) return '#64748B';
-      const key = colorName.toString().trim().toLowerCase();
-      return COLOR_MAP[key] || '#64748B';
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.style.display = 'none', 3200);
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ parts, bagNames }));
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
-        error: 'bg-red-950/90 border-red-500/40 text-red-200',
-        info: 'bg-space-800/95 border-space-700 text-slate-200',
-      };
-      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-sm shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3500);
-    }
-
-    // Sauvegarde & chargement localStorage
-    function saveState() {
+    function load() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.parts));
-      } catch (e) {
-        console.warn('Impossible de sauvegarder dans localStorage', e);
-      }
-    }
-
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            state.parts = parsed;
-            return;
-          }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.parts)) {
+          parts = data.parts;
+          bagNames = data.bagNames || [];
+          populateFilters();
+          render();
         }
       } catch (e) {
-        console.warn('Erreur lecture localStorage', e);
-      }
-      state.parts = JSON.parse(JSON.stringify(DEMO_PARTS));
-    }
-
-    // Normalisation d'un objet pièce (API ou CSV)
-    function normalizePart(raw, idx) {
-      const partNum = raw.part_num || raw.part_id || raw.num || raw.ref || `P-${idx + 1}`;
-      const name = raw.name || raw.nom || raw.description || `Pièce ${partNum}`;
-      const color = raw.color || raw.couleur || raw.color_name || 'Inconnue';
-      const qtyNeeded = Math.max(1, parseInt(raw.qty_needed ?? raw.quantity ?? raw.qty ?? raw.quantite ?? 1, 10) || 1);
-      const qtyOwned = Math.max(0, Math.min(qtyNeeded, parseInt(raw.qty_owned ?? raw.owned ?? raw.obtenue ?? 0, 10) || 0));
-      const imgUrl = raw.img_url || raw.image_url || raw.image || '';
-      return { part_num: String(partNum), name: String(name), color: String(color), qty_needed: qtyNeeded, qty_owned: qtyOwned, img_url: String(imgUrl) };
-    }
-
-    // Mise à jour du filtre de couleurs
-    function populateColorFilter() {
-      const select = document.getElementById('filterColor');
-      const current = select.value;
-      const colors = [...new Set(state.parts.map(p => p.color))].sort((a, b) => a.localeCompare(b));
-      select.innerHTML = '<option value="all">Couleur : Toutes</option>' +
-        colors.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (colors.includes(current)) {
-        select.value = current;
-      } else {
-        select.value = 'all';
-        state.colorFilter = 'all';
+        console.warn('Erreur chargement localStorage:', e);
       }
     }
 
-    // Calcul et affichage des statistiques
-    function updateStats() {
-      const total = state.parts.reduce((sum, p) => sum + p.qty_needed, 0);
-      const owned = state.parts.reduce((sum, p) => sum + p.qty_owned, 0);
-      const missing = Math.max(0, total - owned);
-      const percent = total > 0 ? Math.round((owned / total) * 100) : 0;
-      const completeRefs = state.parts.filter(p => p.qty_owned >= p.qty_needed).length;
-
-      document.getElementById('statTotal').textContent = total.toLocaleString('fr-FR');
-      document.getElementById('statOwned').textContent = owned.toLocaleString('fr-FR');
-      document.getElementById('statMissing').textContent = missing.toLocaleString('fr-FR');
-      document.getElementById('statPercent').textContent = `${percent}%`;
-      document.getElementById('statRefs').textContent = `${state.parts.length} références uniques`;
-      document.getElementById('statCompleteRefs').textContent = `${completeRefs} référence${completeRefs > 1 ? 's' : ''} complète${completeRefs > 1 ? 's' : ''}`;
-      document.getElementById('progressBar').style.width = `${percent}%`;
+    function detectDelimiter(headerLine) {
+      const semicolons = (headerLine.match(/;/g) || []).length;
+      const commas = (headerLine.match(/,/g) || []).length;
+      return semicolons > commas ? ';' : ',';
     }
 
-    // Filtrage des pièces
-    function getFilteredParts() {
-      const q = state.search.trim().toLowerCase();
-      return state.parts.map((part, originalIndex) => ({ part, originalIndex })).filter(({ part }) => {
-        if (q && !part.name.toLowerCase().includes(q) && !part.part_num.toLowerCase().includes(q)) return false;
-        if (state.statusFilter === 'complete' && part.qty_owned < part.qty_needed) return false;
-        if (state.statusFilter === 'missing' && part.qty_owned >= part.qty_needed) return false;
-        if (state.colorFilter !== 'all' && part.color !== state.colorFilter) return false;
-        return true;
+    function parseCSV(text) {
+      const clean = text.replace(/^\uFEFF/, '').trim();
+      const lines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return { parts: [], bagNames: [] };
+
+      const sep = detectDelimiter(lines[0]);
+      const headers = lines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
+
+      const baseCols = ['set_num', 'color_id', 'part_num', 'quantity'];
+      const detectedBags = headers.filter(h => !baseCols.includes(h.toLowerCase()));
+
+      const idxSet = headers.findIndex(h => h.toLowerCase() === 'set_num');
+      const idxColor = headers.findIndex(h => h.toLowerCase() === 'color_id');
+      const idxPart = headers.findIndex(h => h.toLowerCase() === 'part_num');
+      const idxQty = headers.findIndex(h => h.toLowerCase() === 'quantity');
+
+      const parsed = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+        if (cols.length < 3) continue;
+
+        const set_num = idxSet >= 0 ? cols[idxSet] : '10341-1';
+        const color_id = idxColor >= 0 ? parseInt(cols[idxColor], 10) || 0 : 0;
+        const part_num = idxPart >= 0 ? cols[idxPart] : cols[2] || '';
+        const quantity = idxQty >= 0 ? parseInt(cols[idxQty], 10) || 0 : 1;
+
+        const bags = {};
+        detectedBags.forEach(bName => {
+          const bIdx = headers.indexOf(bName);
+          const val = parseInt(cols[bIdx], 10) || 0;
+          if (val > 0) bags[bName] = val;
+        });
+
+        parsed.push({
+          id: `${part_num}_${color_id}_${i}`,
+          set_num,
+          color_id,
+          part_num,
+          quantity,
+          have: 0,
+          bags
+        });
+      }
+
+      return { parts: parsed, bagNames: detectedBags };
+    }
+
+    function populateFilters() {
+      const bagSel = document.getElementById('bagFilter');
+      bagSel.innerHTML = '<option value="all">Tous les sachets</option>';
+      bagNames.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b === 'Hors sachets' ? 'Hors sachets' : `Sachet ${b}`;
+        bagSel.appendChild(opt);
+      });
+
+      const colorSel = document.getElementById('colorFilter');
+      colorSel.innerHTML = '<option value="all">Toutes les couleurs</option>';
+      const uniqueColors = [...new Set(parts.map(p => p.color_id))].sort((a, b) => a - b);
+      uniqueColors.forEach(cid => {
+        const info = COLOR_MAP[cid];
+        const opt = document.createElement('option');
+        opt.value = String(cid);
+        opt.textContent = info ? `${info.name} (#${cid})` : `Couleur #${cid}`;
+        colorSel.appendChild(opt);
       });
     }
 
-    // Rendu de la vue Grille ou Liste
-    function renderParts() {
-      updateStats();
-      const container = document.getElementById('partsContainer');
-      const filtered = getFilteredParts();
-      document.getElementById('resultsCount').textContent = `${filtered.length} affichée${filtered.length > 1 ? 's' : ''}`;
+    function getFilteredParts() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const bag = document.getElementById('bagFilter').value;
+      const color = document.getElementById('colorFilter').value;
+      const status = document.getElementById('statusFilter').value;
 
+      return parts.filter(p => {
+        const cInfo = COLOR_MAP[p.color_id]?.name.toLowerCase() || '';
+        const matchQ = !q || p.part_num.toLowerCase().includes(q) || String(p.color_id).includes(q) || cInfo.includes(q);
+        const matchBag = bag === 'all' || (p.bags && p.bags[bag] > 0);
+        const matchColor = color === 'all' || String(p.color_id) === color;
+        const matchStatus =
+          status === 'all' ||
+          (status === 'done' && p.have >= p.quantity) ||
+          (status === 'missing' && p.have < p.quantity);
+        return matchQ && matchBag && matchColor && matchStatus;
+      });
+    }
+
+    function updateStats() {
+      const total = parts.reduce((s, p) => s + p.quantity, 0);
+      const have = parts.reduce((s, p) => s + Math.min(p.have, p.quantity), 0);
+      const missing = Math.max(0, total - have);
+      const pct = total > 0 ? Math.round((have / total) * 100) : 0;
+
+      document.getElementById('statRefs').textContent = parts.length;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statHave').textContent = have;
+      document.getElementById('statMissing').textContent = missing;
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
+    function render() {
+      updateStats();
+      const tbody = document.getElementById('partsBody');
+      const filtered = getFilteredParts();
+
+      if (parts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucune donnée chargée. Importez votre fichier CSV LocaBriques.</td></tr>';
+        return;
+      }
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="rounded-2xl bg-space-900/60 border border-space-700/80 p-12 text-center">
-            <p class="text-slate-300 font-medium">Aucune pièce ne correspond à vos filtres.</p>
-            <p class="text-xs text-slate-500 mt-1">Essayez de modifier votre recherche ou vos critères de filtrage.</p>
-          </div>`;
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucune pièce ne correspond à vos filtres.</td></tr>';
         return;
       }
 
-      if (state.view === 'grid') {
-        container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">` +
-          filtered.map(({ part, originalIndex }) => {
-            const isComplete = part.qty_owned >= part.qty_needed;
-            const pct = Math.round((part.qty_owned / part.qty_needed) * 100);
-            const hex = getColorHex(part.color);
-            const preview = part.img_url
-              ? `<img src="${escapeHtml(part.img_url)}" alt="${escapeHtml(part.name)}" class="w-16 h-16 object-contain rounded-lg bg-white/5 p-1" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-                 <div class="hidden w-16 h-16 rounded-xl border border-white/10 items-center justify-center shadow-inner" style="background-color: ${hex}22"><span class="w-7 h-7 rounded-md shadow-md border border-black/20" style="background-color: ${hex}"></span></div>`
-              : `<div class="w-16 h-16 rounded-xl border border-white/10 flex items-center justify-center shadow-inner shrink-0" style="background-color: ${hex}22"><span class="w-7 h-7 rounded-md shadow-md border border-black/25" style="background-color: ${hex}"></span></div>`;
+      tbody.innerHTML = filtered.map(p => {
+        const done = p.have >= p.quantity;
+        const c = COLOR_MAP[p.color_id] || { name: `ID ${p.color_id}`, hex: '#64748b' };
+        const bagBadges = Object.entries(p.bags || {})
+          .map(([k, v]) => `<span class="badge">${k === 'Hors sachets' ? 'Hors sachets' : 'Sachet ' + k} : ×${v}</span>`)
+          .join('');
 
-            return `
-              <article class="rounded-2xl bg-space-900/90 border ${isComplete ? 'border-emerald-500/35' : 'border-space-700/80'} p-4 flex flex-col gap-3 shadow-lg hover:border-space-600 transition">
-                <div class="flex items-start gap-3">
-                  ${preview}
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-space-800 text-slate-300 border border-space-700">#${escapeHtml(part.part_num)}</span>
-                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isComplete ? 'bg-emerald-500/15 text-emerald-300' : 'bg-nasa-orange/15 text-nasa-amber'}">${isComplete ? 'Complète' : `Manque ${part.qty_needed - part.qty_owned}`}</span>
-                    </div>
-                    <h3 class="text-sm font-semibold text-white mt-1.5 line-clamp-2 leading-snug" title="${escapeHtml(part.name)}">${escapeHtml(part.name)}</h3>
-                    <div class="flex items-center gap-1.5 mt-1">
-                      <span class="w-2.5 h-2.5 rounded-full border border-white/20" style="background-color: ${hex}"></span>
-                      <span class="text-xs text-slate-400 truncate">${escapeHtml(part.color)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="flex items-center justify-between text-xs mb-1">
-                    <span class="text-slate-400">Quantité obtenue</span>
-                    <span class="font-semibold text-white">${part.qty_owned} / ${part.qty_needed}</span>
-                  </div>
-                  <div class="w-full h-1.5 bg-space-800 rounded-full overflow-hidden">
-                    <div class="h-full rounded-full transition-all duration-300 ${isComplete ? 'bg-emerald-400' : 'bg-nasa-orange'}" style="width: ${pct}%"></div>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-2 pt-1 mt-auto">
-                  <div class="inline-flex items-center rounded-xl bg-space-800 border border-space-700 p-0.5">
-                    <button onclick="updateQty(${originalIndex}, -1)" class="w-8 h-8 rounded-lg hover:bg-space-700 text-slate-300 hover:text-white font-bold transition" ${part.qty_owned <= 0 ? 'disabled style="opacity:0.35"' : ''}>−</button>
-                    <span class="w-8 text-center text-xs font-semibold text-white">${part.qty_owned}</span>
-                    <button onclick="updateQty(${originalIndex}, 1)" class="w-8 h-8 rounded-lg hover:bg-space-700 text-slate-300 hover:text-white font-bold transition" ${part.qty_owned >= part.qty_needed ? 'disabled style="opacity:0.35"' : ''}>+</button>
-                  </div>
-                  <button onclick="toggleComplete(${originalIndex})" class="px-3 py-2 rounded-xl text-xs font-medium transition ${isComplete ? 'bg-space-800 hover:bg-space-700 text-slate-300 border border-space-700' : 'bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30'}">
-                    ${isComplete ? 'Invalider' : 'Tout ✓'}
-                  </button>
-                </div>
-              </article>`;
-          }).join('') + `</div>`;
-      } else {
-        container.innerHTML = `
-          <div class="rounded-2xl bg-space-900/90 border border-space-700/80 overflow-hidden shadow-lg">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="border-b border-space-700/80 bg-space-800/60 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                    <th class="px-4 py-3">Pièce</th>
-                    <th class="px-4 py-3">Couleur</th>
-                    <th class="px-4 py-3 text-center">Statut</th>
-                    <th class="px-4 py-3 text-center">Quantité</th>
-                    <th class="px-4 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-space-800/80 text-sm">
-                  ${filtered.map(({ part, originalIndex }) => {
-                    const isComplete = part.qty_owned >= part.qty_needed;
-                    const hex = getColorHex(part.color);
-                    return `
-                      <tr class="hover:bg-space-800/40 transition">
-                        <td class="px-4 py-3">
-                          <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-space-800 text-slate-300 border border-space-700">#${escapeHtml(part.part_num)}</span>
-                            <span class="font-medium text-white">${escapeHtml(part.name)}</span>
-                          </div>
-                        </td>
-                        <td class="px-4 py-3">
-                          <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full border border-white/20 shrink-0" style="background-color: ${hex}"></span>
-                            <span class="text-slate-300 text-xs">${escapeHtml(part.color)}</span>
-                          </div>
-                        </td>
-                        <td class="px-4 py-3 text-center">
-                          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${isComplete ? 'bg-emerald-500/15 text-emerald-300' : 'bg-nasa-orange/15 text-nasa-amber'}">
-                            ${isComplete ? 'Complète' : `Manque ${part.qty_needed - part.qty_owned}`}
-                          </span>
-                        </td>
-                        <td class="px-4 py-3 text-center font-semibold text-white whitespace-nowrap">${part.qty_owned} / ${part.qty_needed}</td>
-                        <td class="px-4 py-3 text-right whitespace-nowrap">
-                          <div class="inline-flex items-center gap-2">
-                            <div class="inline-flex items-center rounded-lg bg-space-800 border border-space-700 p-0.5">
-                              <button onclick="updateQty(${originalIndex}, -1)" class="w-7 h-7 rounded hover:bg-space-700 text-slate-300 font-bold" ${part.qty_owned <= 0 ? 'disabled style="opacity:0.35"' : ''}>−</button>
-                              <button onclick="updateQty(${originalIndex}, 1)" class="w-7 h-7 rounded hover:bg-space-700 text-slate-300 font-bold" ${part.qty_owned >= part.qty_needed ? 'disabled style="opacity:0.35"' : ''}>+</button>
-                            </div>
-                            <button onclick="toggleComplete(${originalIndex})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium ${isComplete ? 'bg-space-800 text-slate-300 border border-space-700' : 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/30'}">
-                              ${isComplete ? 'Reset' : '✓'}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>`;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>`;
-      }
+        return `
+          <tr class="${done ? 'done' : ''}">
+            <td><input type="checkbox" ${done ? 'checked' : ''} onchange="toggleDone('${p.id}', this.checked)" /></td>
+            <td><strong>${p.part_num}</strong></td>
+            <td>
+              <span class="color-chip">
+                <span class="dot" style="background:${c.hex}"></span>
+                ${c.name} <span style="color:var(--muted)">(#${p.color_id})</span>
+              </span>
+            </td>
+            <td>${bagBadges || '<span class="badge">—</span>'}</td>
+            <td><strong>${p.quantity}</strong></td>
+            <td>
+              <div class="qty-box">
+                <button class="qty-btn" onclick="changeQty('${p.id}', -1)">−</button>
+                <input class="qty-input" type="number" min="0" max="${p.quantity}" value="${p.have}" onchange="setQty('${p.id}', this.value)" />
+                <button class="qty-btn" onclick="changeQty('${p.id}', 1)">+</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
-    // Actions sur les quantités
-    window.updateQty = function(index, delta) {
-      const p = state.parts[index];
+    function toggleDone(id, checked) {
+      const p = parts.find(x => x.id === id);
       if (!p) return;
-      p.qty_owned = Math.max(0, Math.min(p.qty_needed, p.qty_owned + delta));
-      saveState();
-      renderParts();
-    };
+      p.have = checked ? p.quantity : 0;
+      save(); render();
+    }
 
-    window.toggleComplete = function(index) {
-      const p = state.parts[index];
+    function changeQty(id, delta) {
+      const p = parts.find(x => x.id === id);
       if (!p) return;
-      p.qty_owned = p.qty_owned >= p.qty_needed ? 0 : p.qty_needed;
-      saveState();
-      renderParts();
-    };
+      p.have = Math.max(0, Math.min(p.quantity, p.have + delta));
+      save(); render();
+    }
 
-    // Parseur CSV avec détection automatique du séparateur (, ou ;)
-    function parseCSV(text) {
-      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-      if (lines.length < 2) throw new Error('Le fichier CSV semble vide ou ne contient pas de données.');
+    function setQty(id, val) {
+      const p = parts.find(x => x.id === id);
+      if (!p) return;
+      const n = parseInt(val, 10);
+      p.have = isNaN(n) ? 0 : Math.max(0, Math.min(p.quantity, n));
+      save(); render();
+    }
 
-      const headerLine = lines[0];
-      const separator = (headerLine.match(/;/g) || []).length > (headerLine.match(/,/g) || []).length ? ';' : ',';
-
-      const splitLine = (line) => {
-        const result = [];
-        let current = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            inQuotes = !inQuotes;
-          } else if (ch === separator && !inQuotes) {
-            result.push(current.trim());
-            current = '';
-          } else {
-            current += ch;
-          }
-        }
-        result.push(current.trim());
-        return result;
+    document.getElementById('csvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const res = parseCSV(ev.target.result);
+        parts = res.parts;
+        bagNames = res.bagNames;
+        // Réinitialisation automatique des filtres
+        document.getElementById('searchInput').value = '';
+        document.getElementById('bagFilter').value = 'all';
+        document.getElementById('colorFilter').value = 'all';
+        document.getElementById('statusFilter').value = 'all';
+        populateFilters();
+        save();
+        render();
+        showToast(`✅ ${parts.length} références importées !`);
       };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
 
-      const headers = splitLine(headerLine).map(h => h.toLowerCase().replace(/^"|"$/g, '').trim());
-      return lines.slice(1).map((line, idx) => {
-        const values = splitLine(line).map(v => v.replace(/^"|"$/g, '').trim());
-        const obj = {};
-        headers.forEach((h, i) => { obj[h] = values[i] ?? ''; });
-        return normalizePart(obj, idx);
-      });
-    }
+    document.getElementById('checkBagBtn').addEventListener('click', () => {
+      const filtered = getFilteredParts();
+      filtered.forEach(p => p.have = p.quantity);
+      save(); render();
+      showToast(`✓ ${filtered.length} références marquées comme obtenues.`);
+    });
 
-    // Export CSV
-    function exportCSV() {
-      const headers = ['part_num', 'name', 'color', 'qty_needed', 'qty_owned', 'img_url'];
-      const rows = state.parts.map(p => headers.map(h => `"${String(p[h] ?? '').replace(/"/g, '""')}"`).join(','));
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      if (parts.length === 0) return showToast('Rien à exporter.');
+      const header = ['set_num', 'part_num', 'color_id', 'quantity', 'have'];
+      const rows = parts.map(p => [p.set_num, p.part_num, p.color_id, p.quantity, p.have].join(','));
+      const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `lego_10341_artemis_inventaire_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
+      a.href = URL.createObjectURL(blob);
+      a.download = 'progression_lego_10341.csv';
       a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Inventaire exporté en CSV !', 'success');
-    }
+    });
 
-    // Gestion Modales
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('Réinitialiser toutes les données locales ?')) return;
+      parts = [];
+      bagNames = [];
+      localStorage.removeItem(STORAGE_KEY);
+      populateFilters();
+      render();
+      showToast('Données réinitialisées.');
+    });
 
-    // Initialisation des événements
-    function initEvents() {
-      document.getElementById('searchInput').addEventListener('input', (e) => {
-        state.search = e.target.value;
-        renderParts();
-      });
-      document.getElementById('filterStatus').addEventListener('change', (e) => {
-        state.statusFilter = e.target.value;
-        renderParts();
-      });
-      document.getElementById('filterColor').addEventListener('change', (e) => {
-        state.colorFilter = e.target.value;
-        renderParts();
-      });
+    ['searchInput', 'bagFilter', 'colorFilter', 'statusFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+      document.getElementById(id).addEventListener('change', render);
+    });
 
-      const btnGrid = document.getElementById('btnViewGrid');
-      const btnList = document.getElementById('btnViewList');
-      btnGrid.addEventListener('click', () => {
-        state.view = 'grid';
-        btnGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 bg-nasa-blue text-white transition';
-        btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 text-slate-400 hover:text-white transition';
-        renderParts();
-      });
-      btnList.addEventListener('click', () => {
-        state.view = 'list';
-        btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 bg-nasa-blue text-white transition';
-        btnGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 text-slate-400 hover:text-white transition';
-        renderParts();
-      });
-
-      document.getElementById('btnOpenApi').addEventListener('click', () => {
-        document.getElementById('apiErrorBox').classList.add('hidden');
-        openModal('modalApi');
-      });
-      document.getElementById('btnOpenCsv').addEventListener('click', () => openModal('modalCsv'));
-      document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
-      document.getElementById('btnResetDemo').addEventListener('click', () => {
-        state.parts = JSON.parse(JSON.stringify(DEMO_PARTS));
-        saveState();
-        populateColorFilter();
-        renderParts();
-        showToast('Données de démonstration réinitialisées.', 'info');
-      });
-
-      document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
-      });
-
-      // Appel API LocaBriques
-      document.getElementById('btnFetchApi').addEventListener('click', async () => {
-        const url = document.getElementById('apiUrl').value.trim();
-        const apiKey = document.getElementById('apiKey').value.trim();
-        const errorBox = document.getElementById('apiErrorBox');
-        const btn = document.getElementById('btnFetchApi');
-        errorBox.classList.add('hidden');
-
-        if (!url) {
-          errorBox.textContent = 'Veuillez renseigner une URL d\'endpoint valide.';
-          errorBox.classList.remove('hidden');
-          return;
-        }
-
-        const originalText = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = 'Chargement...';
-
-        try {
-          const headers = { 'Accept': 'application/json' };
-          if (apiKey) headers['Authorization'] = apiKey.startsWith('Bearer ') ? apiKey : `Bearer ${apiKey}`;
-
-          const res = await fetch(url, { headers });
-          if (!res.ok) throw new Error(`Réponse HTTP ${res.status} (${res.statusText})`);
-
-          const data = await res.json();
-          const list = Array.isArray(data) ? data : (data.parts || data.results || data.items || []);
-          if (!Array.isArray(list) || list.length === 0) {
-            throw new Error('L\'API n\'a renvoyé aucune pièce exploitable.');
-          }
-
-          state.parts = list.map((item, i) => normalizePart(item, i));
-          saveState();
-          populateColorFilter();
-          renderParts();
-          closeModal('modalApi');
-          showToast(`${state.parts.length} références chargées depuis LocaBriques !`, 'success');
-        } catch (err) {
-          errorBox.innerHTML = `<strong>Impossible de joindre l'API LocaBriques</strong><br/>${escapeHtml(err.message)}.<br/><br/>Si le navigateur bloque la requête (erreur <strong>CORS</strong>, clé invalide ou réseau), utilisez le bouton <strong>« Importer CSV »</strong> pour charger votre fichier directement.`;
-          errorBox.classList.remove('hidden');
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = originalText;
-        }
-      });
-
-      // Import CSV (clic & drag-and-drop)
-      const dropZone = document.getElementById('dropZone');
-      const fileInput = document.getElementById('csvFileInput');
-
-      const handleFile = (file) => {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const parsed = parseCSV(e.target.result);
-            state.parts = parsed;
-            saveState();
-            populateColorFilter();
-            renderParts();
-            closeModal('modalCsv');
-            showToast(`${parsed.length} références importées depuis ${file.name} !`, 'success');
-          } catch (err) {
-            showToast(`Erreur CSV : ${err.message}`, 'error');
-          }
-        };
-        reader.readAsText(file, 'UTF-8');
-      };
-
-      dropZone.addEventListener('click', () => fileInput.click());
-      fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
-      dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.classList.add('border-nasa-orange', 'bg-nasa-orange/10');
-      });
-      dropZone.addEventListener('dragleave', () => {
-        dropZone.classList.remove('border-nasa-orange', 'bg-nasa-orange/10');
-      });
-      dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('border-nasa-orange', 'bg-nasa-orange/10');
-        handleFile(e.dataTransfer.files[0]);
-      });
-    }
-
-    // Lancement
-    loadState();
-    populateColorFilter();
-    initEvents();
-    renderParts();
+    load();
   </script>
 </body>
 </html>
