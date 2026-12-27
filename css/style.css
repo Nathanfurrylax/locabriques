@@ -1,0 +1,23 @@
+body {
+  background-color: #070B14;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(11, 61, 145, 0.25) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(249, 115, 22, 0.12) 0px, transparent 45%);
+  background-attachment: fixed;
+}
+
+.progress-bar-animated {
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0D1424; }
+::-webkit-scrollbar-thumb { background: #23314D; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #334155; }
