@@ -14,3 +14,4 @@ node_modules/
 
 #Décommenter la ligne ci-dessous si vous ne souhaitez pas publier vos CSV personnels
 *.csv
+node_modules/
