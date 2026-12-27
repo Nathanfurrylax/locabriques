@@ -161,10 +161,20 @@
           <option value="all">Couleur : Toutes</option>
         </select>
 
-        <!-- Filtre Sachet -->
-        <select id="filterBag" class="px-3.5 py-2 rounded-xl bg-space-800 border border-space-700 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-nasa-orange/60">
-          <option value="all">Sachet : Tous</option>
-        </select>
+        <!-- Filtre Multi-Sachets -->
+        <div class="relative" id="bagDropdownWrapper">
+          <button type="button" id="bagDropdownBtn" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-space-800 border border-space-700 text-sm text-slate-200 hover:border-space-600 focus:outline-none focus:ring-2 focus:ring-nasa-orange/60 flex items-center justify-between gap-2 whitespace-nowrap">
+            <span id="bagDropdownLabel">Sachets : Tous</span>
+            <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="bagDropdownMenu" class="hidden absolute left-0 sm:right-0 sm:left-auto mt-2 w-64 max-h-72 overflow-y-auto rounded-xl bg-space-900 border border-space-700 shadow-2xl z-30 p-2 space-y-1">
+            <div class="flex items-center justify-between px-2 py-1.5 border-b border-space-800 mb-1">
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Sélection multiple</span>
+              <button type="button" id="btnClearBags" class="text-xs text-nasa-amber hover:text-orange-300 font-medium">Tous</button>
+            </div>
+            <div id="bagCheckboxes" class="space-y-0.5"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Bascule Vue Grille / Liste -->
@@ -309,6 +319,14 @@
       return '#64748B';
     }
 
+    function getPartImageUrl(part) {
+      if (part.img_url) return part.img_url;
+      // Essaye de récupérer l'image officielle Rebrickable via part_num (ex: 3001, 15573)
+      const num = encodeURIComponent(String(part.part_num || '').trim());
+      if (!num) return '';
+      return `https://cdn.rebrickable.com/media/parts/ldraw/${part.color_id ?? 0}/${num}.png`;
+    }
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -325,7 +343,7 @@
       search: '',
       statusFilter: 'all',
       colorFilter: 'all',
-      bagFilter: 'all',
+      bagFilters: [], // Tableau de sachets sélectionnés (vide = Tous)
     };
 
     // Notification Toast
@@ -389,7 +407,14 @@
       const qtyOwned = Math.max(0, Math.min(qtyNeeded, parseInt(raw.qty_owned ?? raw.owned ?? raw.obtenue ?? 0, 10) || 0));
       const imgUrl = raw.img_url || raw.image_url || raw.image || '';
       const bags = raw.bags && typeof raw.bags === 'object' ? raw.bags : {};
-      return { part_num: String(partNum), name: String(name), color: String(color), qty_needed: qtyNeeded, qty_owned: qtyOwned, img_url: String(imgUrl), bags };
+      return { part_num: String(partNum), color_id: rawColorId, name: String(name), color: String(color), qty_needed: qtyNeeded, qty_owned: qtyOwned, img_url: String(imgUrl), bags };
+    }
+
+    // URLs de photos candidates pour une pièce (BrickLink / fallback pastille couleur)
+    function getPartImageUrl(part) {
+      if (part.img_url) return part.img_url;
+      const cid = (part.color_id !== undefined && part.color_id !== null) ? part.color_id : 0;
+      return `https://img.bricklink.com/ItemImage/PN/${cid}/${encodeURIComponent(part.part_num)}.png`;
     }
 
     // Mise à jour des filtres de couleurs et de sachets
@@ -406,17 +431,50 @@
         state.colorFilter = 'all';
       }
 
-      const bagSelect = document.getElementById('filterBag');
-      if (bagSelect) {
-        const currentBag = bagSelect.value;
-        bagSelect.innerHTML = '<option value="all">Sachet : Tous</option>' +
-          state.bagNames.map(b => `<option value="${escapeHtml(b)}">${b === 'Hors sachets' ? 'Hors sachets' : 'Sachet ' + escapeHtml(b)}</option>`).join('');
-        if (state.bagNames.includes(currentBag)) {
-          bagSelect.value = currentBag;
+      const container = document.getElementById('bagCheckboxes');
+      if (container) {
+        // Nettoyer les sachets qui n'existent plus
+        state.bagFilters = state.bagFilters.filter(b => state.bagNames.includes(b));
+        if (state.bagNames.length === 0) {
+          container.innerHTML = '<p class="text-xs text-slate-500 px-2 py-2">Aucun sachet détecté.</p>';
         } else {
-          bagSelect.value = 'all';
-          state.bagFilter = 'all';
+          container.innerHTML = state.bagNames.map(b => {
+            const label = b === 'Hors sachets' ? 'Hors sachets' : `Sachet ${b}`;
+            const checked = state.bagFilters.includes(b) ? 'checked' : '';
+            return `
+              <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-space-800 cursor-pointer text-sm text-slate-200 transition">
+                <input type="checkbox" value="${escapeHtml(b)}" class="bag-checkbox w-4 h-4 rounded border-space-700 bg-space-800 text-nasa-orange focus:ring-nasa-orange/50 accent-orange-500" ${checked} />
+                <span class="truncate">${escapeHtml(label)}</span>
+              </label>`;
+          }).join('');
+
+          container.querySelectorAll('.bag-checkbox').forEach(cb => {
+            cb.addEventListener('change', (e) => {
+              const val = e.target.value;
+              if (e.target.checked) {
+                if (!state.bagFilters.includes(val)) state.bagFilters.push(val);
+              } else {
+                state.bagFilters = state.bagFilters.filter(b => b !== val);
+              }
+              updateBagDropdownLabel();
+              renderParts();
+            });
+          });
         }
+        updateBagDropdownLabel();
+      }
+    }
+
+    function updateBagDropdownLabel() {
+      const label = document.getElementById('bagDropdownLabel');
+      if (!label) return;
+      if (state.bagFilters.length === 0) {
+        label.textContent = 'Sachets : Tous';
+      } else if (state.bagFilters.length === 1) {
+        const b = state.bagFilters[0];
+        label.textContent = b === 'Hors sachets' ? 'Hors sachets' : `Sachet ${b}`;
+      } else {
+        label.textContent = `Sachets (${state.bagFilters.length})`;
       }
     }
 
@@ -445,7 +503,7 @@
         if (state.statusFilter === 'complete' && part.qty_owned < part.qty_needed) return false;
         if (state.statusFilter === 'missing' && part.qty_owned >= part.qty_needed) return false;
         if (state.colorFilter !== 'all' && part.color !== state.colorFilter) return false;
-        if (state.bagFilter !== 'all' && !(part.bags && part.bags[state.bagFilter] > 0)) return false;
+        if (state.bagFilters.length > 0 && !state.bagFilters.some(b => part.bags && part.bags[b] > 0)) return false;
         return true;
       });
     }
@@ -472,9 +530,11 @@
             const isComplete = part.qty_owned >= part.qty_needed;
             const pct = Math.round((part.qty_owned / part.qty_needed) * 100);
             const hex = getColorHex(part.color);
-            const preview = part.img_url
-              ? `<img src="${escapeHtml(part.img_url)}" alt="${escapeHtml(part.name)}" class="w-16 h-16 object-contain rounded-lg bg-white/5 p-1" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-                 <div class="hidden w-16 h-16 rounded-xl border border-white/10 items-center justify-center shadow-inner" style="background-color: ${hex}22"><span class="w-7 h-7 rounded-md shadow-md border border-black/20" style="background-color: ${hex}"></span></div>`
+            const resolvedImg = getPartImageUrl(part);
+            const fallbackUrl = `https://cdn.rebrickable.com/media/parts/elements/${encodeURIComponent(part.part_num)}.jpg`;
+            const preview = resolvedImg
+              ? `<img src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(part.name)}" loading="lazy" class="w-16 h-16 object-contain rounded-lg bg-white/10 p-1 shrink-0" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='${fallbackUrl}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+                 <div class="hidden w-16 h-16 rounded-xl border border-white/10 items-center justify-center shadow-inner shrink-0" style="background-color: ${hex}22"><span class="w-7 h-7 rounded-md shadow-md border border-black/20" style="background-color: ${hex}"></span></div>`
               : `<div class="w-16 h-16 rounded-xl border border-white/10 flex items-center justify-center shadow-inner shrink-0" style="background-color: ${hex}22"><span class="w-7 h-7 rounded-md shadow-md border border-black/25" style="background-color: ${hex}"></span></div>`;
 
             return `
@@ -534,10 +594,15 @@
                   ${filtered.map(({ part, originalIndex }) => {
                     const isComplete = part.qty_owned >= part.qty_needed;
                     const hex = getColorHex(part.color);
+                    const resolvedImg = getPartImageUrl(part);
+                    const listThumb = resolvedImg
+                      ? `<img src="${escapeHtml(resolvedImg)}" alt="${escapeHtml(part.name)}" loading="lazy" class="w-9 h-9 object-contain rounded-md bg-white/10 p-0.5 shrink-0" onerror="this.style.display='none';" />`
+                      : '';
                     return `
                       <tr class="hover:bg-space-800/40 transition">
                         <td class="px-4 py-3">
                           <div class="flex items-center gap-2.5">
+                            ${listThumb}
                             <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-space-800 text-slate-300 border border-space-700">#${escapeHtml(part.part_num)}</span>
                             <span class="font-medium text-white">${escapeHtml(part.name)}</span>
                           </div>
@@ -688,10 +753,30 @@
         state.colorFilter = e.target.value;
         renderParts();
       });
-      document.getElementById('filterBag').addEventListener('change', (e) => {
-        state.bagFilter = e.target.value;
-        renderParts();
-      });
+
+      const bagBtn = document.getElementById('bagDropdownBtn');
+      const bagMenu = document.getElementById('bagDropdownMenu');
+      const bagWrapper = document.getElementById('bagDropdownWrapper');
+      if (bagBtn && bagMenu) {
+        bagBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          bagMenu.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+          if (bagWrapper && !bagWrapper.contains(e.target)) {
+            bagMenu.classList.add('hidden');
+          }
+        });
+      }
+      const btnClearBags = document.getElementById('btnClearBags');
+      if (btnClearBags) {
+        btnClearBags.addEventListener('click', () => {
+          state.bagFilters = [];
+          document.querySelectorAll('.bag-checkbox').forEach(cb => cb.checked = false);
+          updateBagDropdownLabel();
+          renderParts();
+        });
+      }
 
       btnGrid.addEventListener('click', () => {
         state.view = 'grid';
@@ -788,7 +873,7 @@
             state.search = '';
             state.statusFilter = 'all';
             state.colorFilter = 'all';
-            state.bagFilter = 'all';
+            state.bagFilters = [];
             document.getElementById('searchInput').value = '';
             document.getElementById('filterStatus').value = 'all';
             saveState();
